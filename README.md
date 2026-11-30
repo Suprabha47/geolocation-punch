@@ -22,6 +22,25 @@ A Next.js web application where employees can only **Check In** or **Check Out**
 
 ---
 
+## How Geolocation Works
+
+Perimeter relies on the browser's built-in **W3C Geolocation API** (`navigator.geolocation`), combined with client-side math and free reverse geocoding:
+
+1. **Where the Coordinates Come From:**
+   - **On a phone (iOS / Android):** Uses the device's **GPS chip** plus Wi-Fi/cellular assistance—typically accurate within **5–30 meters**.
+   - **On a laptop or desktop:** Most laptops do not have a GPS chip, so the OS location service estimates coordinates using **nearby Wi-Fi access points (BSSIDs)** and **IP/hotspot routing**. Accuracy is typically **50–2,000+ meters** (`± accuracy` is displayed right next to `Detected location` in the app), and coordinates can shift if you switch Wi-Fi or mobile hotspots.
+2. **One-Shot vs. Live Tracking:**
+   - Clicking **Locate Me** or **Check In / Check Out** calls `navigator.geolocation.getCurrentPosition({ enableHighAccuracy: true })` for a fresh coordinate snapshot.
+   - Toggling **Live GPS** in the top bar starts `navigator.geolocation.watchPosition()`, updating the map pin, distance, and status automatically as the device moves.
+3. **Geofence Distance Check (Haversine Formula):**
+   - `haversineDistanceMeters()` in `src/lib/geo.ts` calculates the exact surface distance in meters between the employee's `[lat, lng]` and the office `[lat, lng]` using Earth's mean radius (`6,371,000 m`).
+   - If `distanceMeters <= office.radiusMeters`, the punch is **Approved**; otherwise it is **Blocked**.
+   - Changing the **Geofence radius** dropdown or dragging the **Live geofence radius** slider (`50 m – 2,000 m`) updates the circle on the map and recalculates Inside/Outside status instantaneously.
+4. **Street Address Lookup:**
+   - The coordinates are sent directly from your browser to BigDataCloud's free `reverse-geocode-client` endpoint to display a human-readable locality/city name.
+
+---
+
 ## 100% Free Stack (No Credit Card, No API Keys)
 
 | Capability | Technology |

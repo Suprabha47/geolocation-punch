@@ -755,6 +755,16 @@ export default function PerimeterApp() {
                   )}
                   <button
                     type="button"
+                    className={`btn ${isLiveWatching ? 'btn-accent' : ''}`}
+                    onClick={() => setIsLiveWatching((v) => !v)}
+                    aria-pressed={isLiveWatching}
+                    title="Continuously stream browser GPS updates via watchPosition"
+                  >
+                    <Navigation size={14} />
+                    <span>{isLiveWatching ? 'Live GPS: On' : 'Live GPS'}</span>
+                  </button>
+                  <button
+                    type="button"
                     className="btn"
                     onClick={handleLocateMe}
                     disabled={isLocating}
@@ -953,16 +963,25 @@ export default function PerimeterApp() {
                       </div>
 
                       <select
-                        aria-label="Geofence radius"
+                        aria-label="Geofence radius presets"
                         className="select"
                         value={office.radiusMeters}
                         onChange={(e) =>
                           handleRadiusChange(Number(e.target.value))
                         }
                       >
+                        {![100, 200, 500, 1000, 2000].includes(
+                          office.radiusMeters
+                        ) && (
+                          <option value={office.radiusMeters}>
+                            {office.radiusMeters} m (custom)
+                          </option>
+                        )}
                         <option value={100}>100 m radius</option>
                         <option value={200}>200 m radius</option>
                         <option value={500}>500 m radius</option>
+                        <option value={1000}>1,000 m radius</option>
+                        <option value={2000}>2,000 m radius</option>
                       </select>
                     </div>
 
@@ -974,6 +993,32 @@ export default function PerimeterApp() {
                         gap: '14px',
                       }}
                     >
+                      <div className="field-group">
+                        <label
+                          htmlFor="radius-slider-input"
+                          className="field-label"
+                        >
+                          Live geofence radius
+                        </label>
+                        <div className="radius-slider-row">
+                          <input
+                            id="radius-slider-input"
+                            type="range"
+                            min={50}
+                            max={2000}
+                            step={25}
+                            className="radius-slider"
+                            value={Math.min(2000, Math.max(50, office.radiusMeters))}
+                            onChange={(e) =>
+                              handleRadiusChange(Number(e.target.value))
+                            }
+                          />
+                          <span className="radius-value-badge mono">
+                            {office.radiusMeters} m
+                          </span>
+                        </div>
+                      </div>
+
                       <div className="field-group">
                         <label
                           htmlFor="employee-name-input"
@@ -999,7 +1044,11 @@ export default function PerimeterApp() {
                           </span>
                           <span className="proximity-coords mono">
                             {employeeCoords
-                              ? formatCoords(employeeCoords)
+                              ? `${formatCoords(employeeCoords)}${
+                                  gpsAccuracyMeters !== null
+                                    ? ` · ±${gpsAccuracyMeters} m`
+                                    : ''
+                                }`
                               : 'No GPS reading yet'}
                           </span>
                         </div>
@@ -1182,7 +1231,7 @@ export default function PerimeterApp() {
                       </div>
                     </div>
 
-                    {/* Filter underline tabs */}
+                    {/* Filter underline tabs + live search */}
                     <div className="tabs-row">
                       <div className="tabs-list" role="tablist">
                         {(['All', 'Approved', 'Blocked'] as LogFilter[]).map(
@@ -1211,6 +1260,16 @@ export default function PerimeterApp() {
                           }
                         )}
                       </div>
+
+                      <input
+                        type="search"
+                        className="input"
+                        style={{ width: '180px', height: '28px' }}
+                        placeholder="Filter log live…"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        aria-label="Filter recent attendance log"
+                      />
                     </div>
 
                     {overviewRows.length === 0 ? (
